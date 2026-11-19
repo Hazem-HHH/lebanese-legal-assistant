@@ -1,0 +1,36 @@
+[server]
+headless = true
+address = "0.0.0.0"
+enableCORS = false
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false
+
+# Shared look of public_app.py and app.py: warm ivory background, dark text, legal navy buttons,
+# gold accents (set in each app's CSS). One light theme on purpose: the custom HTML of
+# both apps is designed for it, so the apps look the same on every device.
+[theme]
+base = "light"
+primaryColor = "#1F4E79"
+backgroundColor = "#F4F1EA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1A1814"
+linkColor = "#8A6A2E"
+linkUnderline = false
+borderColor = "#E2DBCD"
+showWidgetBorder = true
+baseRadius = "0.7rem"
+buttonRadius = "0.65rem"
+# One family for Arabic and Latin text (the font ships both scripts).
+font = "IBM Plex Sans Arabic:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+dataframeHeaderBackgroundColor = "#F7F3EA"
+chartCategoricalColors = ["#B08D4F", "#1F4E79", "#5E7C6B", "#8C5A3C", "#7A8796", "#C9B27C"]
+
+# Research app sidebar: legal navy with gold accents (the public app has no sidebar).
+[theme.sidebar]
+backgroundColor = "#1F4E79"
+secondaryBackgroundColor = "#285D8F"
+textColor = "#F4F8FC"
+primaryColor = "#D6B86F"
+borderColor = "#3A6C9C"

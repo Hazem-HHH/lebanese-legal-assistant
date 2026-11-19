@@ -1,0 +1,29 @@
+# Runtime dependencies of the public app (public_app.py), pinned to the versions it was tested
+# with (Python 3.14.3). Streamlit Community Cloud and the Dockerfile both install this file.
+#
+# The CPU index of PyTorch makes Linux hosts install the CPU build of torch, which is much
+# smaller than the default GPU build. The app only needs the CPU to encode queries.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+streamlit==1.56.0
+anthropic==0.96.0
+langchain-core==1.6.3
+langchain-anthropic==1.4.1
+langchain-community==0.4.1
+langchain-chroma==1.1.0
+langchain-huggingface==1.2.2
+chromadb==1.5.8
+sentence-transformers==5.4.1
+transformers==5.6.0
+torch==2.11.0
+rank-bm25==0.2.2
+numpy==2.4.4
+pandas==3.0.2
+openpyxl==3.1.5
+Markdown==3.10.2
+huggingface_hub==1.11.0
+pydantic==2.13.3
+pydantic-settings==2.14.0
+python-dotenv==1.2.2
+PyYAML==6.0.3
+loguru==0.7.3

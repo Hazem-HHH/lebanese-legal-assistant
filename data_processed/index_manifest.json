@@ -1,0 +1,26 @@
+{
+  "built_at": "2026-11-14T05:34:06",
+  "total_documents": 1438,
+  "articles": 1384,
+  "rulings": 54,
+  "per_source": {
+    "criminal_procedure_code_AR.json": 431,
+    "panel_code_AR.json": 713,
+    "penal_code_EN.json": 240,
+    "use_cases.json": 54
+  },
+  "by_language": {
+    "ar": 1198,
+    "en": 240
+  },
+  "by_type": {
+    "criminal_procedure_code": 431,
+    "penal_code": 953,
+    "court_ruling": 54
+  },
+  "article_index_counts": {
+    "criminal_procedure_code": 429,
+    "penal_code": 711
+  },
+  "vectorstore_dir": "data_processed/vectorstore"
+}
