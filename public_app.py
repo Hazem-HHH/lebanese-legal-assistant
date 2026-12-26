@@ -3,7 +3,8 @@ Public end-user webapp: Lebanese Legal Assistant.
 
 A deliberately simple, single-purpose Streamlit app for friends/testers:
   passcode gate -> name+email -> chat with the legal assistant -> after each answer,
-  leave a star rating + written feedback (saved to SQLite + Excel).
+  leave a star rating + written feedback (saved to SQLite + Excel, and to feedback.xlsx
+  in a private GitHub repository when FEEDBACK_GITHUB_REPO / FEEDBACK_GITHUB_TOKEN are set).
 
 It reuses the exact engine of the internal app (AgenticLegalAssistant + the shared
 vectorstore), so the complete corpus, grounded citations and query-expansion
@@ -25,6 +26,9 @@ Env:
   PUBLIC_MAX_QUESTIONS(default 5: per-visitor question cap)
   DATA_DIR            (default ./data_local: where feedback.db / feedback.xlsx live)
   ADMIN_PASSCODE      (optional: unlocks a feedback Excel download at ?admin=1)
+  FEEDBACK_GITHUB_REPO / FEEDBACK_GITHUB_TOKEN (optional: private repo "owner/name" + a token
+                      that can write its contents; every rating is added to feedback.xlsx there,
+                      so ratings survive restarts of Streamlit Cloud)
 """
 import html
 import os
@@ -421,6 +425,17 @@ def _maybe_admin():
             st.stop()
     from src import feedback_store
     rows = feedback_store.get_all()
+    if feedback_store.remote_enabled():
+        st.caption(f"Ratings are kept in {feedback_store.GH_FILE} of the private GitHub repository "
+                   f"{feedback_store.GH_REPO}.")
+        waiting = feedback_store.pending_count()
+        if waiting:
+            st.warning(f"{waiting} rating(s) are not uploaded yet. They are sent with the next rating.")
+    else:
+        st.warning("Ratings are kept only on this server's disk, which Streamlit Cloud erases when the "
+                   "app sleeps. Set FEEDBACK_GITHUB_REPO and FEEDBACK_GITHUB_TOKEN to keep them.")
+    if feedback_store.last_remote_error:
+        st.error(feedback_store.last_remote_error)
     st.metric("Feedback entries", len(rows))
     if rows:
         with open(feedback_store.export_excel(), "rb") as f:

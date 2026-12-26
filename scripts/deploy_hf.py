@@ -7,10 +7,9 @@ Prereq: authenticate once (token stays out of the chat/repo):
 Then run from the repository root:
     ./venv/bin/python scripts/deploy_hf.py --user YOUR_HF_USERNAME
 
-It creates:
-  • a PUBLIC Docker Space  <user>/<space>   (the app; anyone with the link can open it)
-  • a PRIVATE Dataset      <user>/<dataset> (durable feedback storage)
+It creates a PUBLIC Docker Space <user>/<space> (the app; anyone with the link can open it)
 and uploads this folder to the Space (excluding the venv, secrets, and heavy extras).
+Ratings are kept in feedback.xlsx of a private GitHub repository (see DEPLOY.md).
 
 After it finishes, set the Space secrets in the browser (it prints the exact list).
 """
@@ -34,7 +33,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--user", required=True, help="your Hugging Face username")
     ap.add_argument("--space", default="lebanese-legal-assistant")
-    ap.add_argument("--dataset", default="legal-feedback")
     ap.add_argument("--private-space", action="store_true",
                     help="make the Space private (default: public, so friends can open the link)")
     args = ap.parse_args()
@@ -48,14 +46,10 @@ def main():
 
     api = HfApi()
     space_id = f"{args.user}/{args.space}"
-    dataset_id = f"{args.user}/{args.dataset}"
 
     print(f"→ creating Space   {space_id}  (docker, {'private' if args.private_space else 'public'})")
     api.create_repo(repo_id=space_id, repo_type="space", space_sdk="docker",
                     private=args.private_space, exist_ok=True)
-
-    print(f"→ creating Dataset {dataset_id}  (private)")
-    api.create_repo(repo_id=dataset_id, repo_type="dataset", private=True, exist_ok=True)
 
     print(f"→ uploading {HERE} → {space_id}  (this can take a few minutes)")
     api.upload_folder(folder_path=str(HERE), repo_id=space_id, repo_type="space",
@@ -64,15 +58,14 @@ def main():
 
     print("\n✅ Uploaded. The Space is now building from the Dockerfile.")
     print(f"   App:      https://huggingface.co/spaces/{space_id}")
-    print(f"   Feedback: https://huggingface.co/datasets/{dataset_id}  (private)")
     print("\nNEXT — set these in the Space → Settings → Variables and secrets:")
     print("   SECRETS:")
     print("     ANTHROPIC_API_KEY = <your Claude API key>")
     print("     APP_PASSCODE      = <code you give your friends>")
     print("     ADMIN_PASSCODE    = <your admin code>")
-    print(f"     HF_TOKEN          = <a WRITE token>  (so feedback saves to {dataset_id})")
+    print("     FEEDBACK_GITHUB_TOKEN = <token with Contents read and write on the feedback repository>")
     print("   VARIABLES:")
-    print(f"     FEEDBACK_DATASET_REPO = {dataset_id}")
+    print("     FEEDBACK_GITHUB_REPO  = <your-user>/legal-assistant-feedback  (a PRIVATE GitHub repository)")
     print("     PUBLIC_MAX_QUESTIONS  = 5")
     print("     DATA_DIR              = /data")
     print("\nThe Space rebuilds when you save secrets. Then open the app URL and test.")

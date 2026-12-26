@@ -1,7 +1,8 @@
 # Public Legal Assistant — run & deploy
 
 A simple, public-facing webapp: **passcode → name + email → chat → per-answer rating +
-written feedback**, saved to **SQLite (`feedback.db`) and Excel (`feedback.xlsx`)**. It reuses
+written feedback**, saved to **SQLite (`feedback.db`) and Excel (`feedback.xlsx`)**, and to
+`feedback.xlsx` in a private GitHub repository when that is set up (see below). It reuses
 the internal engine (complete corpus, grounded citations, query-expansion retrieval). To protect
 the Anthropic budget on a public link it uses a **passcode** and a
 **per-visitor question cap**.
@@ -17,6 +18,8 @@ A `PUBLIC_MODEL` variable left on a host is ignored.
 | `ADMIN_PASSCODE` | optional | — | unlocks the feedback download at `<url>/?admin=1` |
 | `PUBLIC_MAX_QUESTIONS` | optional | `5` | per-visitor question cap |
 | `DATA_DIR` | optional | `./data_local` | where `feedback.db` / `feedback.xlsx` are written |
+| `FEEDBACK_GITHUB_REPO` | optional | — | private GitHub repository (`owner/name`) whose `feedback.xlsx` keeps every rating |
+| `FEEDBACK_GITHUB_TOKEN` | optional | — | token with Contents read and write on that repository only |
 
 ## 1) Run locally
 ```bash
@@ -49,8 +52,8 @@ the host.
    with), otherwise the newest version, and paste the
    secrets in TOML form, for example `ANTHROPIC_API_KEY = "..."`, `APP_PASSCODE = "..."`,
    `ADMIN_PASSCODE = "..."`. The app copies these secrets into its environment.
-3. Deploy. Streamlit installs `requirements.txt`. Feedback is stored on the app's disk, which is
-   reset when the app restarts, so download it regularly from `<url>/?admin=1`.
+3. Deploy. Streamlit installs `requirements.txt`. The app's disk is reset when the app sleeps or
+   restarts, so set up the Excel file on GitHub (section below) to keep the ratings.
 
 ## 4) Deploy on Render
 Render gives a Docker web service + a **persistent disk** (so `feedback.db`/`.xlsx` survive
@@ -68,9 +71,38 @@ restarts) + dashboard **secrets**.
 **Plan/RAM:** the embedding model + torch need ~1–1.5 GB RAM → use **Standard (2 GB)**. Starter
 (512 MB) may work now that the reranker is disabled, but can OOM under load.
 
+## Keeping the ratings in an Excel file (needed on Streamlit Cloud)
+Streamlit Community Cloud erases the app's disk when the app sleeps (about a day without
+visits) or restarts, and `feedback.db` goes with it. To keep every rating, the app can add each
+one as a row to `feedback.xlsx` in a **private** GitHub repository:
+
+1. On GitHub, create a new **private** repository, for example `legal-assistant-feedback`
+   (tick "Add a README file"). The app refuses to write to a public repository, because the
+   rows contain the testers' names and emails.
+2. Create a token: GitHub → Settings → Developer settings → Personal access tokens →
+   **Fine-grained tokens** → Generate new token. Repository access: **Only select repositories**,
+   choose the new repository. Permissions → Repository permissions → **Contents: Read and write**.
+   Choose a long expiration (for example one year), since uploads stop when the token expires.
+3. Add two secrets to the app (Streamlit: app menu → Settings → Secrets):
+   ```toml
+   FEEDBACK_GITHUB_REPO = "your-user/legal-assistant-feedback"
+   FEEDBACK_GITHUB_TOKEN = "github_pat_..."
+   ```
+4. Save, then choose **Reboot app** in the app menu (the settings are read when the app starts).
+   Submit one test rating, then open the repository: `feedback.xlsx`
+   appears with one row (columns ts, name, email, question, answer, rating, feedback_text,
+   session_id, uid). Each new rating adds a row.
+
+How it behaves: the app downloads the file, appends the new row and uploads it against the
+version it downloaded, so an upload never drops earlier rows, and the repository history keeps
+every earlier version. If GitHub cannot be reached, the rating stays on the app's disk and is
+sent with the next rating. The admin page (`<url>/?admin=1`) says where ratings are kept and
+warns about ratings not uploaded yet.
+
 ## Collecting the feedback
-- Go to `<your-url>/?admin=1`, enter `ADMIN_PASSCODE`, and **Download feedback.xlsx** (or view the
-  table). The data also lives in `feedback.db` on the `/data` disk.
+- Open `feedback.xlsx` in the private feedback repository on GitHub (Download raw file), or
+- go to `<your-url>/?admin=1`, enter `ADMIN_PASSCODE`, and **Download feedback.xlsx** (or view the
+  table). Without the GitHub settings, the data lives only in `feedback.db` on the app's disk.
 
 ## Notes
 - Every question spends your Anthropic budget — keep the passcode private and the cap modest.

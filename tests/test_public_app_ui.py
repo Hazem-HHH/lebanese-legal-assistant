@@ -63,8 +63,8 @@ def store(monkeypatch, tmp_path):
     monkeypatch.setattr(feedback_store, "DATA_DIR", tmp_path)
     monkeypatch.setattr(feedback_store, "DB_PATH", tmp_path / "feedback.db")
     monkeypatch.setattr(feedback_store, "XLSX_PATH", tmp_path / "feedback.xlsx")
-    monkeypatch.setattr(feedback_store, "HF_DATASET", "")
-    monkeypatch.setattr(feedback_store, "HF_TOKEN", "")
+    monkeypatch.setattr(feedback_store, "GH_REPO", "")
+    monkeypatch.setattr(feedback_store, "GH_TOKEN", "")
     for k, v in {"APP_PASSCODE": "test", "ADMIN_PASSCODE": "adm", "PUBLIC_MAX_QUESTIONS": "2",
                  "DATA_DIR": str(tmp_path)}.items():
         monkeypatch.setenv(k, v)
@@ -195,6 +195,7 @@ def test_admin_export_needs_its_passcode(store):
     assert len(at.metric) == 0
     at.text_input[0].set_value("adm").run()
     assert at.metric[0].label == "Feedback entries" and at.metric[0].value == "0"
+    assert any("FEEDBACK_GITHUB_REPO" in w.value for w in at.warning)  # disk-only storage is flagged
 
 
 def test_no_passcode_opens_the_welcome_form(store, monkeypatch):

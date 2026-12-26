@@ -24,10 +24,10 @@ and written feedback. Every user gets Claude Sonnet 5.5 (fixed in `public_app.py
 | `ANTHROPIC_API_KEY` | secret | LLM key (required) |
 | `APP_PASSCODE` | secret | shared access code for testers |
 | `ADMIN_PASSCODE` | secret | unlocks the feedback export at `?admin=1` |
-| `FEEDBACK_DATASET_REPO` | variable | e.g. `your-user/legal-feedback` — durable feedback storage |
-| `HF_TOKEN` | secret | write token, so feedback persists to that Dataset across restarts |
+| `FEEDBACK_GITHUB_REPO` | variable | private GitHub repository (`owner/name`) whose `feedback.xlsx` keeps every rating |
+| `FEEDBACK_GITHUB_TOKEN` | secret | token with Contents read and write on that repository only |
 | `PUBLIC_MAX_QUESTIONS` | variable | defaults to `5` |
 | `DATA_DIR` | variable | defaults to `/data` |
 
-Without `FEEDBACK_DATASET_REPO` + `HF_TOKEN`, feedback is stored locally and resets when the Space
-restarts. See `DEPLOY.md` for full details.
+Without `FEEDBACK_GITHUB_REPO` + `FEEDBACK_GITHUB_TOKEN`, feedback is stored locally and resets when the
+app restarts. See `DEPLOY.md` for full details.
